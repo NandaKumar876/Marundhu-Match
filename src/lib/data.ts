@@ -99,14 +99,27 @@ function playUntilDone(start: (end: () => void) => void) {
       active?.pause();
       window.speechSynthesis?.cancel();
       end();
-    }, 12000);
+    }, 24000);
     finish = end;
     start(end);
   });
 }
 export async function speak(key: string) {
+  return narrate([key]);
+}
+export async function narrate(
+  keys: string[],
+  highlight?: (index: number) => void,
+) {
   cancelAudio();
   const turn = sequence;
+  for (const [index, key] of keys.entries()) {
+    if (turn !== sequence) return;
+    highlight?.(index);
+    await playPrompt(key, turn);
+  }
+}
+async function playPrompt(key: string, turn: number) {
   const cached = await db.audio.get(key).catch(() => undefined);
   if (turn !== sequence) return;
   if (cached) {
