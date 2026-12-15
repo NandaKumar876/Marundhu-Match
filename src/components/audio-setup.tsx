@@ -2,7 +2,7 @@
 import { shareAudio } from "@/lib/offline";
 import { useState, useEffect } from "react";
 import { db, type Plan } from "@/lib/data";
-import { requiredPrompts } from "@/lib/prompts";
+import { learningKey, prompts, requiredPrompts } from "@/lib/prompts";
 import { authenticate } from "@/lib/adapter";
 export default function AudioSetup({ plan }: { plan: Plan }) {
   const [clips, setClips] = useState<{ id: string; blob: Blob; url: string }[]>(
@@ -28,7 +28,7 @@ export default function AudioSetup({ plan }: { plan: Plan }) {
       );
     };
     void check();
-  }, [plan.id]);
+  }, [plan.id, plan.approved]);
   async function generate() {
     setBusy(true);
     setStatus("Preparing fixed Tamil prompts...");
@@ -101,7 +101,10 @@ export default function AudioSetup({ plan }: { plan: Plan }) {
       {clips.map((c) => (
         <div key={c.id}>
           <label>
-            {c.id}
+            <strong>
+              {plan.packs.find((p) => learningKey(p) === c.id)?.name || c.id}
+            </strong>
+            <p lang="ta">{prompts[c.id]}</p>
             <audio controls src={c.url} />
           </label>
         </div>
