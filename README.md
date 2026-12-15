@@ -1,9 +1,12 @@
 # Marundhu Match
-Educational fictional-medicine simulation. Never enter real patient data.
+Fictional educational rehearsal only. Never enter real patient information.
 
-Run `npm install`, then `npm run dev`. Production: `npm run build && npm start`.
-Copy `.env.example` to `.env.local` for optional Gemini and ElevenLabs keys.
+Run `npm install`, `npm run dev`. Build: `npm run typecheck` and `npm run build`.
 
-Local demonstration: Start Live Demo ? open patient view in another tab ? select a packet ? press play ? answer packet, quantity and time questions. Use the virtual pharmacy monitoring toggle to see actual events. Reset rehearsal clears only the active local history.
+Database: new projects run `supabase/schema.sql` once in Supabase SQL Editor. Existing original installations run only `supabase/migrations/20261215_complete_demo.sql` once. Enable anonymous sign-ins in Authentication settings. The migration includes scoped RLS, atomic single-use pairing, Realtime and private audio storage. No service-role key is required: server routes use the anonymous user's authenticated cookies and narrowly scoped PostgreSQL functions.
 
-Limitations: Supabase cross-device pairing and synchronization are not implemented. Gemini extraction endpoint is implemented but upload UI is not connected. ElevenLabs welcome preview supports manual approval. Offline caching is basic and requires prior online visits; not verified on devices. Camera requires HTTPS or localhost. Browser Tamil speech requires an installed Tamil voice. This is a rehearsal, never a consumption tracker.
+Copy `.env.example` to `.env.local`, fill Supabase URL/publishable key, Gemini key/model, ElevenLabs key/voice. Never commit secrets.
+
+Review fictional sample or upload confirmed fictional PNG/JPEG; correct every field and check each review box. Approve to persist and show a ten-minute, single-use pairing QR. Generate audio, listen to each clip and approve the full set. Open the pairing link on a phone. Tap speaker/start to prepare local audio and app caching. Use the staff timeline to see results and offline-readiness reports. Reset affects only the current session and discards obsolete queued revisions.
+
+Phone scanning and offline service workers require HTTPS (localhost works on the laptop only). Use a deployed HTTPS origin for a real phone demo. Local fallback supports tabs in the same browser. Offline revocation cannot be detected until reconnect. Offline readiness is reported only after resource/audio caching completes; actual device offline reload needs testing. New paired devices download audio after staff approval. Cloud setup and real API/device behavior have not been verified in this environment.

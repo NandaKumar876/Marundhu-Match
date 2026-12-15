@@ -1,1 +1,1 @@
-{"name": "Marundhu Match", "short_name": "Marundhu", "start_url": "/patient", "display": "standalone", "background_color": "#f2faf7", "theme_color": "#0f766e"}
+{"name": "Marundhu Match", "short_name": "Marundhu", "start_url": "/patient", "display": "standalone", "background_color": "#f2faf7", "theme_color": "#0f766e", "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
