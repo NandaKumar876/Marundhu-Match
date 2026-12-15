@@ -303,41 +303,69 @@ export default function Demo({ mode }: { mode: string }) {
           mime: file.type,
         }),
       });
-      const data = await r.json();
-      if (!r.ok) throw Error(data.error);
+      const data = await r
+        .json()
+        .catch(() => ({ error: "The server could not read this upload." }));
+      if (!r.ok || !Array.isArray(data.medicines)) throw Error(data.error);
       const p = sample();
-      p.packs = data.medicines.map(
-        (
-          m: {
-            fictional_name: string;
-            quantity: number | null;
-            time_slot: string | null;
-            duration_days: number | null;
-            source_line: string;
-            missing_fields: string[];
-            requires_review: boolean;
-          },
-          i: number,
-        ) => ({
-          id: uuid(),
-          name: m.fictional_name,
-          shape: i ? "triangle" : "circle",
-          quantity: m.quantity || 0,
-          time: m.time_slot || "",
-          days: m.duration_days || 0,
-          source: m.source_line,
-          missing: m.missing_fields,
-          reviewRequired: m.requires_review,
-          reviewed: false,
-        }),
-      );
+      p.packs = data.medicines
+        .sort(
+          (
+            a: Pack & { fictional_name: string },
+            b: Pack & { fictional_name: string },
+          ) => a.fictional_name.localeCompare(b.fictional_name),
+        )
+        .map(
+          (
+            m: {
+              fictional_name: string;
+              quantity: number | null;
+              time_slot: string | null;
+              duration_days: number | null;
+              source_line: string;
+              missing_fields: string[];
+              requires_review: boolean;
+            },
+            i: number,
+          ) => ({
+            id: uuid(),
+            name: m.fictional_name,
+            shape: m.fictional_name === "Demo Beta" ? "triangle" : "circle",
+            quantity: m.quantity || 0,
+            time: m.time_slot || "",
+            days: m.duration_days || 0,
+            source: m.source_line,
+            missing: m.missing_fields,
+            reviewRequired: m.requires_review,
+            reviewed: false,
+          }),
+        );
       save(p);
-      setSourceMode("Gemini extraction - review required");
-    } catch (e) {
       setSourceMode(
-        "Extraction failed - choose another image or load a sample",
+        data.mode === "fixture"
+          ? "Verified MM-001 sample match / manual review"
+          : "Gemini extraction / review required",
       );
-      setNotice((e as Error).message);
+      if (data.mode === "fixture")
+        setNotice(
+          data.reason +
+            " The file exactly matches the built-in MM-001 reference. Check the sample values against your image.",
+        );
+    } catch (e) {
+      const draft = sample();
+      draft.packs = draft.packs.map((p) => ({
+        ...p,
+        quantity: 0,
+        time: "",
+        days: 0,
+        reviewed: false,
+      }));
+      save(draft);
+      setSourceMode("Manual entry / no AI results");
+      setNotice(
+        ((e as Error).message || "Upload unavailable.") +
+          " Enter only the fictional rows shown in the image. Remove any absent row. Leave missing instructions blank.",
+      );
     } finally {
       setExtracting(false);
     }
@@ -363,6 +391,7 @@ export default function Demo({ mode }: { mode: string }) {
         setNotice("Could not share audio. Try approving the clips again."),
       );
       setPairLink(link);
+      revealActions();
       setPairQR(await QRCode.toDataURL(link, { width: 320, margin: 4 }));
       setNotice("");
     } catch {
@@ -446,6 +475,13 @@ export default function Demo({ mode }: { mode: string }) {
       setNotice("Could not update the simulated clock.");
     }
   }
+  function revealActions() {
+    requestAnimationFrame(() =>
+      document
+        .querySelector(".actions")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
   async function activate() {
     if (!plan || !approvedSchema.safeParse(plan).success) return;
     setBusy(true);
@@ -462,9 +498,13 @@ export default function Demo({ mode }: { mode: string }) {
         save(data.plan);
         const link = location.origin + "/patient#pair=" + data.token;
         setPairLink(link);
+        revealActions();
         setPairQR(await QRCode.toDataURL(link, { width: 300, margin: 4 }));
         setConnection("Cloud connected");
-      } else save({ ...plan, approved: true });
+      } else {
+        save({ ...plan, approved: true });
+        revealActions();
+      }
     } catch (e) {
       setNotice(
         (e as Error).message + " Use local approval for a same-browser demo.",
@@ -1057,18 +1097,22 @@ export default function Demo({ mode }: { mode: string }) {
             </div>
             <div className="toolbar">
               <button
+                disabled={extracting || busy}
                 onClick={() => {
                   save(sample());
                   setPreview("");
+                  setNotice("");
                   setSourceMode("Built-in sample mode");
                 }}
               >
                 Load sample A
               </button>
               <button
+                disabled={extracting || busy}
                 onClick={() => {
                   save(sample(true));
                   setPreview("");
+                  setNotice("");
                   setSourceMode("Built-in sample mode");
                 }}
               >
@@ -1077,6 +1121,7 @@ export default function Demo({ mode }: { mode: string }) {
               <button
                 onClick={() => {
                   setPreview("");
+                  setNotice("");
                   setSourceMode("Incomplete sample");
                   save({
                     ...sample(),
@@ -1100,9 +1145,11 @@ export default function Demo({ mode }: { mode: string }) {
                 Reset rehearsal
               </button>
               <button
+                disabled={extracting || busy}
                 onClick={() => {
                   save(sample());
                   setPreview("");
+                  setNotice("");
                   setSourceMode("Built-in sample mode");
                 }}
               >
@@ -1205,6 +1252,7 @@ export default function Demo({ mode }: { mode: string }) {
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) void upload(file);
+                        e.target.value = "";
                       }}
                     />
                     {extracting
@@ -1220,23 +1268,43 @@ export default function Demo({ mode }: { mode: string }) {
                           style={{ maxWidth: "100%" }}
                         />
                       )}
-                      <b>TEMP / DEMONSTRATION PHARMACY</b>
-                      <hr />
-                      <h3>Fictional prescription</h3>
-                      {plan.packs.map((p) => (
-                        <p key={p.id}>
-                          {p.name} - {p.quantity || "Missing"} tablet(s),{" "}
-                          {p.time}, {p.days} demonstration days.
-                        </p>
-                      ))}
-                      <hr />
-                      <small>FOR EDUCATIONAL SIMULATION ONLY</small>
+                      {!preview && (
+                        <>
+                          <b>TEMP / DEMONSTRATION PHARMACY</b>
+                          <hr />
+                          <h3>Fictional prescription</h3>
+                          {plan.packs.map((p) => (
+                            <p key={p.id}>
+                              {p.name} - {p.quantity || "Missing"} tablet(s),{" "}
+                              {p.time}, {p.days} demonstration days.
+                            </p>
+                          ))}
+                          <hr />
+                          <small>FOR EDUCATIONAL SIMULATION ONLY</small>
+                        </>
+                      )}
                     </div>
                     <div>
                       {plan.packs.map((p, i) => (
                         <div className="edit" key={p.id}>
                           <Shape kind={p.shape} />
                           <b>{p.name}</b>
+                          {sourceMode.startsWith("Manual entry") &&
+                            plan.packs.length > 1 &&
+                            !plan.approved && (
+                              <button
+                                onClick={() =>
+                                  save({
+                                    ...plan,
+                                    packs: plan.packs.filter(
+                                      (q) => q.id !== p.id,
+                                    ),
+                                  })
+                                }
+                              >
+                                Remove row
+                              </button>
+                            )}
                           <label>
                             Tablets
                             <select
@@ -1299,7 +1367,8 @@ export default function Demo({ mode }: { mode: string }) {
                               min={1}
                               max={7}
                               disabled={plan.approved}
-                              value={p.days}
+                              placeholder="Days"
+                              value={p.days || ""}
                               onChange={(e) =>
                                 save({
                                   ...plan,
@@ -1340,8 +1409,28 @@ export default function Demo({ mode }: { mode: string }) {
                           </small>
                         </div>
                       ))}
+                      {configured && !plan.approved && (
+                        <button
+                          className="primary"
+                          disabled={
+                            extracting ||
+                            busy ||
+                            !approvedSchema.safeParse(plan).success
+                          }
+                          onClick={() => {
+                            save({ ...plan, approved: true });
+                            setNotice("");
+                            setConnection("Local demo / same browser");
+                            revealActions();
+                          }}
+                        >
+                          Approve for laptop demo
+                        </button>
+                      )}
                       <button
-                        className="primary"
+                        className={
+                          configured && !plan.approved ? "" : "primary"
+                        }
                         disabled={
                           extracting ||
                           busy ||
@@ -1357,22 +1446,7 @@ export default function Demo({ mode }: { mode: string }) {
                             ? "Approve with Supabase"
                             : "Approve for laptop demo"}
                       </button>
-                      {configured && !plan.approved && (
-                        <button
-                          disabled={
-                            extracting ||
-                            busy ||
-                            !approvedSchema.safeParse(plan).success
-                          }
-                          onClick={() => {
-                            save({ ...plan, approved: true });
-                            setNotice("");
-                            setConnection("Local demo / same browser");
-                          }}
-                        >
-                          Approve for laptop demo
-                        </button>
-                      )}
+
                       <p>
                         Check quantity, time and duration, then confirm each
                         row.
