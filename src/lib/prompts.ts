@@ -1,6 +1,91 @@
-export const prompts:Record<string,string>={"welcome":"\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd! \u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bc1 \u0bb5\u0bb4\u0bbf\u0bae\u0bc1\u0bb1\u0bc8\u0b95\u0bb3\u0bc8\u0baa\u0bcd \u0baa\u0bbe\u0bb0\u0bcd\u0baa\u0bcd\u0baa\u0bcb\u0bae\u0bcd.","scan":"\u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8\u0baf\u0bc8 \u0b95\u0bc7\u0bae\u0bb0\u0bbe\u0bb5\u0bbf\u0bb2\u0bcd \u0b95\u0bbe\u0b9f\u0bcd\u0b9f\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd.","morning":"\u0b95\u0bbe\u0bb2\u0bc8\u0b95\u0bcd\u0b95\u0bbe\u0ba9 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8 \u0b8e\u0ba4\u0bc1?","night":"\u0b87\u0bb0\u0bb5\u0bc1\u0b95\u0bcd\u0b95\u0bbe\u0ba9 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8 \u0b8e\u0ba4\u0bc1?","afternoon":"\u0bae\u0ba4\u0bbf\u0baf\u0ba4\u0bcd\u0ba4\u0bbf\u0bb1\u0bcd\u0b95\u0bbe\u0ba9 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8 \u0b8e\u0ba4\u0bc1?","quantity":"\u0b8e\u0ba4\u0bcd\u0ba4\u0ba9\u0bc8 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8\u0b95\u0bb3\u0bcd? \u0b9a\u0bb0\u0bbf\u0baf\u0bbe\u0ba9 \u0baa\u0b9f\u0ba4\u0bcd\u0ba4\u0bc8\u0ba4\u0bcd \u0ba4\u0bca\u0b9f\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd.","time":"\u0b87\u0ba8\u0bcd\u0ba4 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b8e\u0ba8\u0bcd\u0ba4 \u0ba8\u0bc7\u0bb0\u0ba4\u0bcd\u0ba4\u0bbf\u0bb1\u0bcd\u0b95\u0bbe\u0ba9\u0ba4\u0bc1?","correct":"\u0b9a\u0bb0\u0bbf\u0baf\u0bbe\u0b95\u0ba4\u0bcd \u0ba4\u0bc7\u0bb0\u0bcd\u0bb5\u0bc1 \u0b9a\u0bc6\u0baf\u0bcd\u0ba4\u0bc1\u0bb3\u0bcd\u0bb3\u0bc0\u0bb0\u0bcd\u0b95\u0bb3\u0bcd.","retry":"\u0bae\u0bc0\u0ba3\u0bcd\u0b9f\u0bc1\u0bae\u0bcd \u0b92\u0bb0\u0bc1 \u0bae\u0bc1\u0bb1\u0bc8 \u0bae\u0bc1\u0baf\u0bb1\u0bcd\u0b9a\u0bbf \u0b9a\u0bc6\u0baf\u0bcd\u0baf\u0bb2\u0bbe\u0bae\u0bcd.","help":"\u0ba4\u0baf\u0bb5\u0bc1\u0b9a\u0bc6\u0baf\u0bcd\u0ba4\u0bc1 \u0bae\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bbe\u0bb3\u0bb0\u0bbf\u0b9f\u0bae\u0bcd \u0b89\u0ba4\u0bb5\u0bbf \u0b95\u0bc7\u0bb3\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd."};
-const words={"circle":"\u0b86\u0bb0\u0b9e\u0bcd\u0b9a\u0bc1 \u0bb5\u0b9f\u0bcd\u0b9f\u0bae\u0bcd \u0b89\u0bb3\u0bcd\u0bb3 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8.","triangle":"\u0ba8\u0bc0\u0bb2 \u0bae\u0bc1\u0b95\u0bcd\u0b95\u0bcb\u0ba3\u0bae\u0bcd \u0b89\u0bb3\u0bcd\u0bb3 \u0b85\u0b9f\u0bcd\u0b9f\u0bc8.","morning":"\u0b95\u0bbe\u0bb2\u0bc8\u0baf\u0bbf\u0bb2\u0bcd","afternoon":"\u0bae\u0ba4\u0bbf\u0baf\u0ba4\u0bcd\u0ba4\u0bbf\u0bb2\u0bcd","night":"\u0b87\u0bb0\u0bb5\u0bbf\u0bb2\u0bcd","one":"\u0b92\u0bb0\u0bc1 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8.","two":"\u0b87\u0bb0\u0ba3\u0bcd\u0b9f\u0bc1 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8\u0b95\u0bb3\u0bcd.","three":"\u0bae\u0bc2\u0ba9\u0bcd\u0bb1\u0bc1 \u0bae\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8\u0b95\u0bb3\u0bcd.","demo":"\u0b87\u0ba4\u0bc1 \u0baa\u0baf\u0bbf\u0bb1\u0bcd\u0b9a\u0bbf \u0bae\u0b9f\u0bcd\u0b9f\u0bc1\u0bae\u0bcd.","complete":"\u0baa\u0baf\u0bbf\u0bb1\u0bcd\u0b9a\u0bbf\u0baf\u0bc8 \u0bae\u0bc1\u0b9f\u0bbf\u0ba4\u0bcd\u0ba4\u0bc1\u0bb5\u0bbf\u0b9f\u0bcd\u0b9f\u0bc0\u0bb0\u0bcd\u0b95\u0bb3\u0bcd. \u0ba8\u0ba9\u0bcd\u0bb1\u0bbf."};
-for(const shape of ['circle','triangle'] as const)for(const time of ['morning','afternoon','night'] as const)for(const quantity of [1,2,3]){prompts['learn_'+shape+'_'+quantity+'_'+time]=words.demo+' '+words[shape]+' '+words[time]+' '+[words.one,words.two,words.three][quantity-1]}
-prompts.complete=words.complete;
-export function learningKey(p:{shape:string;quantity:number;time:string}){return 'learn_'+p.shape+'_'+p.quantity+'_'+p.time}
-export function requiredPrompts(packs:{shape:string;quantity:number;time:string}[]){return [...new Set(['welcome','scan','quantity','time','correct','retry','help','complete',...packs.map(p=>p.time),...packs.map(learningKey)])]}
+export const prompts: Record<string, string> = {
+  welcome: "வணக்கம்! உங்கள் மருந்து வழிமுறைகளைப் பார்ப்போம்.",
+  scan: "மாத்திரை அட்டையை கேமராவில் காட்டுங்கள்.",
+  morning: "காலைக்கான மாத்திரை அட்டை எது?",
+  night: "இரவுக்கான மாத்திரை அட்டை எது?",
+  afternoon: "மதியத்திற்கான மாத்திரை அட்டை எது?",
+  quantity: "எத்தனை மாத்திரைகள்? சரியான படத்தைத் தொடுங்கள்.",
+  time: "இந்த மாத்திரை எந்த நேரத்திற்கானது?",
+  correct: "சரியாகத் தேர்வு செய்துள்ளீர்கள்.",
+  retry: "மீண்டும் ஒரு முறை முயற்சி செய்யலாம்.",
+  help: "தயவுசெய்து மருந்தாளரிடம் உதவி கேளுங்கள்.",
+  complete: "பயிற்சியை முடித்துவிட்டீர்கள். நன்றி.",
+};
+type Schedule = {
+  name: string;
+  shape: string;
+  quantity: number;
+  time: string;
+  days: number;
+};
+const names = { "Demo Alpha": "டெமோ ஆல்ஃபா", "Demo Beta": "டெமோ பீட்டா" };
+const marks = { circle: "ஆரஞ்சு நிற வட்டம்", triangle: "நீல நிற முக்கோணம்" };
+const slots = { morning: "காலையில்", afternoon: "மதியம்", night: "இரவில்" };
+const tablets = [
+  "ஒரு முழு மாத்திரை",
+  "இரண்டு முழு மாத்திரைகள்",
+  "மூன்று முழு மாத்திரைகள்",
+];
+const durations = [
+  "ஒரு நாளுக்கு",
+  "இரண்டு நாட்களுக்கு",
+  "மூன்று நாட்களுக்கு",
+  "நான்கு நாட்களுக்கு",
+  "ஐந்து நாட்களுக்கு",
+  "ஆறு நாட்களுக்கு",
+  "ஏழு நாட்களுக்கு",
+];
+
+// Every spoken field is part of the cache key.
+export function learningKey(p: Schedule) {
+  return [
+    "schedule2",
+    p.name.replace(" ", ""),
+    p.shape,
+    p.quantity,
+    p.time,
+    p.days,
+  ].join("_");
+}
+for (const [name, medicine] of Object.entries(names))
+  for (const [shape, mark] of Object.entries(marks))
+    for (const [time, slot] of Object.entries(slots))
+      tablets.forEach((dose, i) =>
+        durations.forEach((duration, j) => {
+          const key = learningKey({
+            name,
+            shape,
+            time,
+            quantity: i + 1,
+            days: j + 1,
+          });
+          prompts[key] =
+            "பயிற்சி அட்டை. " +
+            medicine +
+            ". " +
+            mark +
+            " உள்ள அட்டை. " +
+            duration +
+            ", தினமும் " +
+            slot +
+            " " +
+            dose +
+            ".";
+        }),
+      );
+export function requiredPrompts(packs: Schedule[]) {
+  return [
+    ...new Set([
+      ...packs.map(learningKey),
+      "welcome",
+      "scan",
+      "quantity",
+      "time",
+      "correct",
+      "retry",
+      "help",
+      "complete",
+      ...packs.map((p) => p.time),
+    ]),
+  ];
+}
