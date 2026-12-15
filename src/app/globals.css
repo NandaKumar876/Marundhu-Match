@@ -973,3 +973,167 @@ input::file-selector-button {
   height: 18px;
   margin-right: 8px;
 }
+
+.patient {
+  max-width: 650px;
+  gap: clamp(16px, 3vh, 32px);
+  justify-content: flex-start;
+  padding: clamp(16px, 4vw, 32px) 16px 40px;
+}
+.patient nav {
+  align-items: center;
+  margin: 0 auto 8px;
+  max-width: 510px;
+}
+.patient nav button,
+.patient > button {
+  border-radius: 50%;
+  box-shadow: 0 5px 18px #1c594410;
+  color: #0f766e;
+}
+.patient nav .listen-all {
+  background: #0f766e;
+  color: white;
+  width: 86px;
+  height: 86px;
+  border: 6px solid #cceae1;
+  box-shadow: 0 6px 16px #0f766e28;
+}
+.listen-all svg {
+  width: 38px;
+  height: 38px;
+}
+.patient .visual-plan {
+  margin: 0;
+  gap: 16px;
+}
+.patient .plan-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  background: white;
+  border: 2px solid #dce9e4;
+  box-shadow: 0 5px 18px #123a3008;
+  padding: 16px 18px !important;
+  border-radius: 26px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.patient .plan-row.chosen {
+  border-color: #0f766e;
+  box-shadow: 0 5px 20px #0f766e1c;
+}
+.schedule-icons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr auto;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.time-tile,
+.shape-tile,
+.listen-one {
+  display: grid;
+  place-items: center;
+}
+.time-tile {
+  width: clamp(54px, 17vw, 88px);
+  aspect-ratio: 1;
+  background: #edf7f4;
+  border-radius: 22px;
+}
+.time-tile .time {
+  width: 95%;
+  height: auto;
+}
+.shape-tile .shape {
+  width: clamp(48px, 15vw, 72px);
+  height: auto;
+}
+.listen-one {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e4f5ef;
+  color: #09655c;
+}
+.plan-row.speaking .listen-one {
+  background: #0f766e;
+  color: white;
+  animation: pulse 1s infinite;
+}
+.days-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(5px, 2vw, 14px);
+  border-top: 1px solid #dfebe7;
+  padding-top: 11px;
+  color: #42736a;
+}
+.now-clock {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  color: #0f766e;
+  background: white;
+  border-radius: 50%;
+}
+.patient .huge {
+  height: 76px;
+  width: 140px !important;
+  border-radius: 38px;
+}
+.patient .answers {
+  border: 0;
+  min-width: 0;
+}
+.patient .answers button {
+  min-height: 114px;
+  box-shadow: 0 6px 18px #241d1208;
+}
+.progress-dots {
+  display: flex;
+  gap: 10px;
+}
+.progress-dots i {
+  width: 30px;
+  height: 8px;
+  border-radius: 9px;
+  background: #cddfd9;
+}
+.progress-dots .filled {
+  background: #0f766e;
+}
+.patient .question {
+  margin: 10px 0;
+}
+.patient button:focus-visible {
+  outline: 4px solid #0f766e;
+  outline-offset: 4px;
+}
+@media (max-width: 420px) {
+  .patient .plan-row {
+    padding: 14px 10px !important;
+  }
+  .schedule-icons {
+    gap: 2px;
+  }
+  .schedule-icons .tablets {
+    gap: 1px;
+  }
+  .listen-one {
+    width: 36px;
+    height: 36px;
+  }
+  .patient {
+    gap: 14px;
+  }
+  .patient nav .listen-all {
+    width: 76px;
+    height: 76px;
+  }
+}
