@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
+  CalendarDays,
+  Clock3,
   Camera,
   Volume2,
   House,
@@ -21,7 +23,7 @@ import QRCode from "qrcode";
 import AudioSetup from "./audio-setup";
 import { learningKey } from "@/lib/prompts";
 import { prepareOffline, downloadAudio, shareAudio } from "@/lib/offline";
-import { cancelAudio } from "@/lib/data";
+import { cancelAudio, narrate } from "@/lib/data";
 import {
   authenticate,
   configured,
@@ -118,6 +120,18 @@ export default function Demo({ mode }: { mode: string }) {
   const [attempt, setAttempt] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [scan, setScan] = useState(false);
+  const [reading, setReading] = useState<number | null>(null);
+  const readingRun = useRef(0);
+  function playPlan(items: Pack[], single?: number) {
+    const run = ++readingRun.current;
+    setFeedback("");
+    setScan(false);
+    void narrate(items.map(learningKey), (i) =>
+      setReading(single ?? i),
+    ).finally(() => {
+      if (run === readingRun.current) setReading(null);
+    });
+  }
   const [notice, setNotice] = useState("");
   const [split, setSplit] = useState(false);
   const [rotation, setRotation] = useState(0);
@@ -252,6 +266,7 @@ export default function Demo({ mode }: { mode: string }) {
     setResponding(false);
     setStep(0);
     setTarget(0);
+    setReading(null);
     setAttempt(0);
     setFeedback("");
     setScan(false);
@@ -615,8 +630,15 @@ export default function Demo({ mode }: { mode: string }) {
                 const found = plan?.packs.find(
                   (p) => p.id === result.getText(),
                 );
-                setFeedback(found ? "correct" : "help");
-                speak(found ? "correct" : "help");
+                if (found) {
+                  const index = plan.packs.indexOf(found);
+                  setTarget(index);
+                  playPlan([found], index);
+                  setFeedback("correct");
+                } else {
+                  setFeedback("help");
+                  void speak("help");
+                }
                 record("scan", !!found);
               }
               setScan(false);
@@ -668,6 +690,8 @@ export default function Demo({ mode }: { mode: string }) {
       void prepareOffline(plan!)
         .then(() => record("offline_ready", true))
         .catch(() => {});
+    cancelAudio();
+    setScan(false);
     record("start", true);
     setRotation(Math.floor(Math.random() * 3));
     setStep(1);
@@ -776,22 +800,23 @@ export default function Demo({ mode }: { mode: string }) {
                   .then(() => record("offline_ready", true))
                   .catch(() => {});
             }}
-            aria-label="Replay Tamil guidance"
-            onClick={() =>
-              speak(
-                !valid
-                  ? "help"
+            className="listen-all"
+            aria-label={
+              step === 0 ? "Listen to full Tamil plan" : "Replay Tamil guidance"
+            }
+            onClick={() => {
+              if (!valid) return void speak("help");
+              if (step === 0) return playPlan(plan.packs);
+              void speak(
+                step === 1
+                  ? pack!.time
                   : step === 2
                     ? "quantity"
                     : step === 3
                       ? "time"
-                      : step === 1
-                        ? pack!.time
-                        : step === 4
-                          ? "complete"
-                          : learningKey(pack!),
-              )
-            }
+                      : "complete",
+              );
+            }}
           >
             <Volume2 />
           </button>
@@ -821,17 +846,40 @@ export default function Demo({ mode }: { mode: string }) {
                   {plan.packs.map((p, i) => (
                     <button
                       key={p.id}
-                      className={i === target ? "plan-row chosen" : "plan-row"}
-                      aria-label="Learn and practise this packet"
+                      className={
+                        "plan-row " +
+                        (i === (reading ?? target) ? "chosen " : "") +
+                        (i === reading ? "speaking" : "")
+                      }
+                      aria-pressed={target === i}
+                      aria-label={prompts[learningKey(p)]}
+                      lang="ta"
                       onClick={() => {
                         setTarget(i);
                         setFeedback("");
-                        speak(learningKey(p));
+                        playPlan([p], i);
                       }}
                     >
-                      <Time value={p.time} />
-                      <Shape kind={p.shape} />
-                      <Tablets n={p.quantity} />
+                      <span className="schedule-icons">
+                        <span className="time-tile">
+                          <Time value={p.time} />
+                        </span>
+                        <span className="shape-tile">
+                          <Shape kind={p.shape} />
+                        </span>
+                        <Tablets n={p.quantity} />
+                        <span className="listen-one">
+                          <Volume2 size={25} />
+                        </span>
+                      </span>
+                      <span
+                        className="days-strip"
+                        aria-label={p.days + " days"}
+                      >
+                        {Array.from({ length: p.days }, (_, day) => (
+                          <CalendarDays key={day} size={23} />
+                        ))}
+                      </span>
                       {(plan.simulated === "device"
                         ? new Date().getHours() < 12
                           ? "morning"
@@ -839,7 +887,7 @@ export default function Demo({ mode }: { mode: string }) {
                             ? "afternoon"
                             : "night"
                         : plan.simulated) === p.time && (
-                        <span className="dot" />
+                        <Clock3 className="now-clock" size={22} />
                       )}
                     </button>
                   ))}
@@ -867,6 +915,11 @@ export default function Demo({ mode }: { mode: string }) {
               </div>
             ) : (
               <>
+                <div className="progress-dots" aria-hidden="true">
+                  {[1, 2, 3].map((n) => (
+                    <i key={n} className={n <= step ? "filled" : ""} />
+                  ))}
+                </div>
                 <div className="question">
                   {step === 1 ? (
                     <Time value={pack!.time} />
