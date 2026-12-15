@@ -1,0 +1,1 @@
+import "./globals.css"; export const metadata={title:"Marundhu Match",description:"Understand your medicines without reading",manifest:"/manifest.json"}; export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
