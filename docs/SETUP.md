@@ -14,7 +14,7 @@ The existing dev script listens on all interfaces. For localhost only use `node 
 ## Synthetic staff project
 
 1. Create a disposable project in [Supabase](https://supabase.com/dashboard). From Connect and API Keys copy its URL and publishable key to PILOT_SUPABASE_URL and PILOT_PUBLISHABLE_KEY on the server. Never reuse a rehearsal project or alias. Disable anonymous login. Enable email verification and set the site URL to PILOT_ORIGIN. Use the recovery email template with {{ .Token }} for code entry. Configure test SMTP.
-2. Run only supabase/pilot/001 through 008 in order in SQL Editor. Set PILOT_MODE=synthetic. Register at /workspace. Follow PHARMACY_ONBOARDING. Do not enable real records.
+2. Run only supabase/pilot/001 through 009 in order in SQL Editor. Set PILOT_MODE=synthetic. Register at /workspace. Follow PHARMACY_ONBOARDING. Do not enable real records.
 3. For optional fictional rehearsal cloud features use another project, its public URL and publishable key in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Follow the demo section of README.
 
 ## Optional sandbox billing
