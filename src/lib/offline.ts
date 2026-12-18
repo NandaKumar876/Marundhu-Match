@@ -49,7 +49,8 @@ async function cacheShell() {
     const timer = setTimeout(() => reject(Error("Cache timed out")), 20000);
     ch.port1.onmessage = (e) => {
       clearTimeout(timer);
-      e.data.ok ? resolve() : reject(Error("Cache incomplete"));
+      if (e.data.ok) resolve();
+      else reject(Error("Cache incomplete"));
     };
     reg.active!.postMessage({ type: "PREPARE", assets }, [ch.port2]);
   });
