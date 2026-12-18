@@ -26,7 +26,15 @@ export async function setup(){
  const invite={branch,email:"staff@example.invalid",position:"pharmacist"};
  await assert.rejects(identity("other","add",invite),/Access denied/);
  await identity("owner","add",invite);
+ async function visible(who){
+  await db.exec("set role authenticated; set test.uid='"+ids[who]+"'");
+  try{return (await db.query("select branch from public.pilot_changes")).rows}
+  finally{await db.exec("reset role")}
+ }
+ assert.deepEqual(await visible("owner"),[{branch}]);
+ assert.deepEqual(await visible("other"),[]);
  await identity("owner","suspend",invite);
+ assert.deepEqual(await visible("staff"),[]);
  assert.deepEqual(await identity("staff","list"),[]);
  await identity("owner","restore",invite);
  await db.exec("set role authenticated");
