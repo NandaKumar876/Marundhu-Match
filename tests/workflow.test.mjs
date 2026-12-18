@@ -64,6 +64,12 @@ test("synthetic counter workflow",async t=>{
  await call("visitor","family","withdraw",{id:version});
  assert.deepEqual(await family(),[]);
  const [pack]=(await access("read")).items;
+ const clip=Buffer.concat([Buffer.from("ID3"),Buffer.alloc(150)]).toString("base64");
+ const audio={id:version,item:pack.id,language:"ta",clip};
+ await assert.rejects(run("audio","approve",audio),/Review required/);
+ await run("audio","approve",{...audio,reviewed:true});
+ assert.equal(await run("audio","listen",audio,"visitor"),clip);
+ await assert.rejects(run("audio","listen",audio,"family"));
  const attempt={item:pack.id,event:crypto.randomUUID(),category:"symbol",response:"circle"};
  assert.equal(await access("answer",attempt),false);
  await access("answer",attempt);
