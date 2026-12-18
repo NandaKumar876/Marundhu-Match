@@ -1,4 +1,5 @@
 "use client";
+import Counter from "@/components/counter";
 import {useState,useEffect,type FormEvent} from "react";
 import {Building2,ClipboardCheck,Pill,LogOut} from "lucide-react";
 import {request,preview,symbols,slots,type Branch,type Batch,type Medicine,type Plan} from "@/lib/workspace";
@@ -141,6 +142,7 @@ export default function Workspace(){
  {pharmacist&&!p.approved_at&&<button className="primary">I checked every field against the source · Approve</button>}
  </form>
  {pharmacist&&p.expires&&!p.revoked&&<button onClick={()=>change("care","revoke",{id:p.id})}>Revoke plan</button>}
+ {pharmacist&&p.expires&&!p.revoked&&Date.parse(p.expires)>Date.now()&&<Counter plan={p} branch={branch}/>}
  </article>)}</section></div>}</>}
  </fieldset></main>
 }
