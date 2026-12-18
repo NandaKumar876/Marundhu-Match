@@ -92,6 +92,78 @@ export default function Workspace() {
       show("Saved");
     });
   }
+  const [connection, setConnection] = useState("Connecting");
+  useEffect(() => {
+    if (!branch) return;
+    const controller = new AbortController();
+    const signal = controller.signal;
+    let retry: ReturnType<typeof setTimeout>;
+    let loading = false;
+    async function reconcile() {
+      if (loading || signal.aborted) return;
+      loading = true;
+      try {
+        const current = await request<Plan[]>("care", "list", { branch });
+        if (!signal.aborted) {
+          queue(current);
+          window.dispatchEvent(new Event("training-refresh"));
+        }
+      } catch {
+        if (!signal.aborted) {
+          select("");
+          queue([]);
+          stock([]);
+          batches([]);
+          load([]);
+          show(
+            "Unable to verify branch access. Check your connection and select the branch again.",
+          );
+        }
+      } finally {
+        loading = false;
+      }
+    }
+    async function watch() {
+      try {
+        const response = await fetch("/api/workspace", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            area: "care",
+            op: "watch",
+            payload: { branch },
+          }),
+          signal,
+        });
+        if (!response.ok || !response.body) throw Error();
+        const reader = response.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader();
+        while (!signal.aborted) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && !signal.aborted) {
+            setConnection("Live updates connected");
+            void reconcile();
+          }
+        }
+      } catch {
+        /* periodic reconciliation continues */
+      }
+      if (!signal.aborted) {
+        setConnection("Periodic refresh · reconnecting");
+        retry = setTimeout(watch, 6000);
+      }
+    }
+    setConnection("Connecting");
+    void watch();
+    const timer = setInterval(reconcile, 30000);
+    return () => {
+      controller.abort();
+      clearTimeout(retry);
+      clearInterval(timer);
+    };
+  }, [branch]);
   const pending = plans.filter((p) => !p.approved_at);
   return (
     <main className="desk mx-auto max-w-5xl px-5 py-8">
@@ -240,6 +312,7 @@ export default function Workspace() {
                     <ClipboardCheck />
                     Overview
                   </h2>
+                  <p role="status">{connection}</p>
                   <p>
                     {pending.length} pending review ·{" "}
                     {
