@@ -17,3 +17,15 @@ test("CSV preview rejects missing and duplicate entries",()=>{
  expect(()=>preview(csv.replace("TRAIN-B","train-a"))).toThrow(/Duplicate/);
  expect(()=>preview(csv.replace("Test B",""))).toThrow(/strength/);
 });
+import {checkPin,hashPin,gatherInput,gatherXml} from "../src/lib/exotel";
+test("PIN hashing and gateway contract",async()=>{
+ const record=await hashPin("593826");
+ expect(await checkPin("593826",record)).toBe(true);
+ expect(await checkPin("000000",record)).toBe(false);
+ const key="k".repeat(32),time=String(Date.now()),body="CallSid=training&DigitsPressed=1&CallFrom=ignored";
+ const signature=createHmac("sha256",key).update(time+"."+body).digest("hex");
+ expect(gatherInput(body,time,signature,key)).toEqual({call:"training",digits:"1"});
+ expect(()=>gatherInput(body,time,signature,key,Number(time)+61000)).toThrow();
+ expect(()=>gatherInput(body+"2",time,signature,key)).toThrow();
+ expect(gatherXml("https://example.invalid/input","https://example.invalid/audio?a=2&b=4",1)).toContain("&amp;b=4");
+});
