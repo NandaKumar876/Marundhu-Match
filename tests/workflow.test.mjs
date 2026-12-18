@@ -1,0 +1,37 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {setup} from "./pilot.mjs";
+
+test("synthetic counter workflow",async t=>{
+ const {db,branch,call,verify}=await setup();
+ t.after(()=>db.close());
+ const run=(area,op,data={},who="staff")=>call(who,area,op,{branch,...data});
+ const cat=(...args)=>run("catalogue",...args);
+ const care=(...args)=>run("care",...args);
+ const item={generic:"Fictional Test",strength:"TEST",code:"T1",form:"Tablet",route:"Oral"};
+ const batch={source:"Fictional",version:"1",rows:[item]};
+ await assert.rejects(cat("import",batch),/Access denied/);
+ await verify();
+ await assert.rejects(cat("import",{...batch,rows:[item,item]}),/duplicate/);
+ assert.deepEqual(await cat("history"),[]);
+ const id=await cat("import",batch);
+ await cat("rollback",{id});
+ assert.deepEqual(await cat("search"),[]);
+ await cat("import",batch);
+ const [medicine]=await cat("search");
+ await assert.rejects(cat("search",{},"other"),/Access denied/);
+ const row={medicine:medicine.id,quantity:1,slot:"night",days:2,food:"after food",symbol:"star"};
+ const draft={alias:"TEST-0001",items:[row]};
+ await assert.rejects(care("draft",draft),/Unsupported/);
+ await cat("verify",{id:medicine.id});
+ const version=await care("draft",draft);
+ const [plan]=await care("list");
+ const approval={id:version,checked:[plan.items[0].id]};
+ await assert.rejects(care("approve",{id:version}),/Review/);
+ await assert.rejects(care("approve",approval,"owner"),/Access denied/);
+ await care("approve",approval);
+ assert.ok((await care("list"))[0].approved_at);
+ await care("draft",{...draft,id:version});
+ assert.equal((await care("list"))[0].approved_at,null);
+ await assert.rejects(care("approve",approval),/Stale/);
+});
