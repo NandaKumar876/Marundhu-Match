@@ -1,6 +1,6 @@
 # Facilitated exercise
 
-Use separate browser profiles for staff, recipient and family. Use a training-only Supabase project with migrations 001–008. Staff and recipients register and confirm disposable emails at /workspace. Never use a real registration document or patient identifier.
+Use separate browser profiles for staff, recipient and family. Use a training-only Supabase project with migrations 001–009. Staff and recipients register and confirm disposable emails at /workspace. Never use a real registration document or patient identifier.
 
 1. An administrator creates an organisation, selects its Main branch and adds the confirmed pharmacist email under Manage confirmed staff.
 2. A database operator checks the intended synthetic user ID in Authentication. For this training project only, replace the placeholder with its UUID and run the following statement once. Administrator assignment alone never grants approval.
