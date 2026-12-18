@@ -42,6 +42,13 @@ test("synthetic counter workflow",async t=>{
  assert.equal(await access("redeem",{ticket}),version);
  await assert.rejects(access("redeem",{ticket}),/Invalid/);
  await assert.rejects(access("read",{},"family"));
+ const family=()=>call("family","family","shared");
+ assert.deepEqual(await family(),[]);
+ await call("visitor","family","grant",{id:version,email:"family@example.invalid"});
+ assert.equal((await family()).length,1);
+ await assert.rejects(access("read",{},"family"));
+ await call("visitor","family","withdraw",{id:version});
+ assert.deepEqual(await family(),[]);
  const [pack]=(await access("read")).items;
  const attempt={item:pack.id,event:crypto.randomUUID(),category:"symbol",response:"circle"};
  assert.equal(await access("answer",attempt),false);
