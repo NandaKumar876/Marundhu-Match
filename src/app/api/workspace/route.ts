@@ -11,6 +11,7 @@ const requestSchema = z.strictObject({
     "care",
     "access",
     "family",
+    "audio",
     "billing",
   ]),
   op: z.string().regex(/^[a-z_]{2,32}$/),
