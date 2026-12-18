@@ -16,7 +16,6 @@ import {
   Play,
   LayoutDashboard,
   ScanLine,
-  Pill,
 } from "lucide-react";
 import { uuid, roomCall } from "@/lib/room";
 import QRCode from "qrcode";
@@ -341,7 +340,6 @@ export default function Demo({ mode }: { mode: string }) {
               missing_fields: string[];
               requires_review: boolean;
             },
-            i: number,
           ) => ({
             id: uuid(),
             name: m.fictional_name,
@@ -1273,7 +1271,7 @@ export default function Demo({ mode }: { mode: string }) {
                 </div>
               </section>
             )}
-            {notice && <p className="notice">{notice}</p>}
+            {notice && <p role="status" className="notice">{notice}</p>}
             {mode === "pharmacist" ? (
               <>
                 <section className="card">
