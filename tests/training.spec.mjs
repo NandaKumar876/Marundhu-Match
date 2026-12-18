@@ -42,6 +42,7 @@ test("staff with test identity and real PostgreSQL functions", async ({
     let ticket = "";
     await page.route("**/api/workspace", async (route) => {
       const { area, op, payload } = route.request().postDataJSON();
+      if (op === "watch") return route.fulfill({ status: 503, body: "" });
       const result = await call("staff", area, op, payload);
       if (op === "issue") ticket = result;
       await route.fulfill({
