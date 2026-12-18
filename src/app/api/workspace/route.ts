@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 
 const requestSchema = z.strictObject({
-  area: z.enum(["auth","identity","catalogue","care","access","billing"]),
+  area: z.enum(["auth","identity","catalogue","care","access","family","billing"]),
   op: z.string().regex(/^[a-z_]{2,32}$/),
   payload: z.record(z.string(),z.unknown()).default({})
 });
