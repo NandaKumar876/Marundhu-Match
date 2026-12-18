@@ -1,4 +1,5 @@
 "use client";
+import Recording from "@/components/recording";
 import { useEffect, useState } from "react";
 import { request, type Plan, type Item, symbols, slots } from "@/lib/workspace";
 import { HandHelping, Camera, Check } from "lucide-react";
@@ -201,6 +202,7 @@ export default function Guide() {
                     <h2>
                       {i.symbol} · {i.label}
                     </h2>
+                    <Recording id={id} item={i.id} />
                     <div className="text-5xl my-5">
                       {slots[i.slot]} {"💊".repeat(i.quantity)}
                     </div>
