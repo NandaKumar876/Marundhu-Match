@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 export async function setup(){
  const db=new PGlite();
- await db.exec(`create role authenticated; create role anon; create schema auth;
+ await db.exec(`create role service_role; create role authenticated; create role anon; create schema auth;
  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,is_anonymous boolean default false,deleted_at timestamptz,banned_until timestamptz);
  create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;`);
  for(const file of readdirSync("supabase/pilot").filter(f=>f.endsWith(".sql")).sort())
