@@ -116,6 +116,77 @@ export async function POST(request: Request) {
     } = await db.auth.getUser();
     if (!user?.email_confirmed_at || user.is_anonymous)
       return reply({ error: "Sign in required" }, 401);
+    if (area === "care" && op === "watch") {
+      const branch = z.uuid().parse(payload.branch);
+      const { data: allowed, error } = await db.rpc("pilot_visible", {
+        b: branch,
+      });
+      if (error || !allowed) return reply({ error: "Access denied" }, 403);
+      const {
+        data: { session },
+      } = await db.auth.getSession();
+      if (!session) return reply({ error: "Sign in required" }, 401);
+      await db.realtime.setAuth(session.access_token);
+      const channel = db.channel(
+        "branch-" + branch + "-" + crypto.randomUUID(),
+      );
+      let close = () => {};
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          let ended = false;
+          const encoder = new TextEncoder();
+          function send(value: string) {
+            if (!ended) controller.enqueue(encoder.encode(value + "\n"));
+          }
+          const timer = setTimeout(() => close(), 45000);
+          close = () => {
+            if (ended) return;
+            ended = true;
+            clearTimeout(timer);
+            request.signal.removeEventListener("abort", close);
+            void db
+              .removeChannel(channel)
+              .finally(() => db.realtime.disconnect());
+            try {
+              controller.close();
+            } catch {
+              /* cancelled */
+            }
+          };
+          request.signal.addEventListener("abort", close, { once: true });
+          if (request.signal.aborted) {
+            close();
+            return;
+          }
+          channel
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "pilot_changes",
+                filter: "branch=eq." + branch,
+              },
+              () => send("changed"),
+            )
+            .subscribe((state) => {
+              if (state === "SUBSCRIBED") send("connected");
+              else if (["CHANNEL_ERROR", "CLOSED", "TIMED_OUT"].includes(state))
+                close();
+            });
+        },
+        cancel() {
+          close();
+        },
+      });
+      return new Response(stream, {
+        headers: {
+          "Cache-Control": "private, no-store, no-transform",
+          "Content-Type": "text/plain",
+          "X-Accel-Buffering": "no",
+        },
+      });
+    }
     if (area === "billing" && op === "checkout") {
       const branch = z.uuid().parse(payload.branch);
       const { data: status, error } = await db.rpc("pilot_billing", {
