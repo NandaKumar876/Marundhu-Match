@@ -43,10 +43,12 @@ export default function Counter({
         }
       }
     }
+    window.addEventListener("training-refresh", poll);
     void poll();
     const timer = setInterval(poll, 5000);
     return () => {
       live = false;
+      window.removeEventListener("training-refresh", poll);
       clearInterval(timer);
     };
   }, [open, id, branch]);
