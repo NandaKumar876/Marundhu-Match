@@ -31,7 +31,28 @@ test("synthetic counter workflow",async t=>{
  await assert.rejects(care("approve",approval,"owner"),/Access denied/);
  await care("approve",approval);
  assert.ok((await care("list"))[0].approved_at);
+ const access=(op,data={},who="visitor")=>run("access",op,{id:version,...data},who);
+ const issue=()=>access("issue",{},"staff");
+ const expired=await issue();
+ await db.exec("update pilot.qr_tokens set expires=now()");
+ await assert.rejects(access("redeem",{ticket:expired}),/Invalid/);
+ const revoked=await issue();
+ const ticket=await issue();
+ await assert.rejects(access("redeem",{ticket:revoked}),/Invalid/);
+ assert.equal(await access("redeem",{ticket}),version);
+ await assert.rejects(access("redeem",{ticket}),/Invalid/);
+ await assert.rejects(access("read",{},"family"));
+ const [pack]=(await access("read")).items;
+ const attempt={item:pack.id,event:crypto.randomUUID(),category:"symbol",response:"circle"};
+ assert.equal(await access("answer",attempt),false);
+ await access("answer",attempt);
+ for(const category of ["symbol","quantity","slot","food"])
+  assert.equal(await access("answer",{...attempt,event:crypto.randomUUID(),category,response:String(pack[category])}),true);
+ const report=await access("report",{},"staff");
+ assert.ok(report.completed);
+ assert.equal(report.attempts,5);
  await care("draft",{...draft,id:version});
+ await assert.rejects(access("read"),/Inactive/);
  assert.equal((await care("list"))[0].approved_at,null);
  await assert.rejects(care("approve",approval),/Stale/);
 });
