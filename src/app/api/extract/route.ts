@@ -19,6 +19,8 @@ const schema = z.object({
 });
 export async function POST(req: Request) {
   try {
+    if(req.headers.get("content-type")!=="application/json" || Number(req.headers.get("content-length"))>6100000)
+      return NextResponse.json({error:"Invalid request"},{status:400});
     const body = await req.json();
     if (
       body.demo !== true ||
@@ -74,6 +76,9 @@ export async function POST(req: Request) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
+    const approved = (process.env.DEMO_IMAGE_HASHES || "").split(",").map(h => h.trim());
+    if (!known && !approved.includes(createHash("sha256").update(bytes).digest("hex")))
+      return fallback("Only operator-approved fictional images may be sent. Use manual sample review.");
     if (!process.env.GEMINI_API_KEY)
       return fallback("Gemini is not configured.");
     try {
